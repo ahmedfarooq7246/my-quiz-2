@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz</title>
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial;
+            text-align: center;
+            background-color: #f0f8ff;
+        }
+        .option {
+            padding: 15px;
+            border: 2px solid #4CAF50;
+            margin: 10px auto;
+            cursor: pointer;
+            background: white;
+            width: 300px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .option:hover { background: #e8f5e9; }
+        .quiz-container { display: none; }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+        }
+        button:hover { background: #45a049; }
+        .next-btn {
+            display: none;
+            margin: 20px auto;
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; }
+    </style>
+</head>
+<body>
+
+    <h1>Computer & English Quiz</h1>
+
+    <button onclick="startQuiz('computer')">Start Computer Quiz</button>
+    <button onclick="startQuiz('english')">Start English Quiz</button>
+
+    <div id="computer-quiz" class="quiz-container">
+        <h2>Computer Quiz</h2>
+        <p><b>Question will appear here</b></p>
+        <div class="option" onclick="checkAnswer(this, false)">Option 1</div>
+        <div class="option" onclick="checkAnswer(this, false)">Option 2</div>
+        <div class="option" onclick="checkAnswer(this, false)">Option 3</div>
+        <div class="option" onclick="checkAnswer(this, false)">Option 4</div>
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div id="english-quiz" class="quiz-container">
+        <h2>English Quiz</h2>
+        <p><b>Question will appear here</b></p>
+        <div class="option" onclick="checkAnswer(this, false)">Option 1</div>
+        <div class="option" onclick="checkAnswer(this, false)">Option 2</div>
+        <div class="option" onclick="checkAnswer(this, false)">Option 3</div>
+        <div class="option" onclick="checkAnswer(this, false)">Option 4</div>
+        <button class="next-btn" onclick="nextQuestion()">Next</button>
+    </div>
+
+<script>
+let currentQuiz = '';
+let currentQuestion = 1;
+const questions = {
+    computer: [
+        { question: "1. What is RAM?", options: ["Hard Drive", "Random Access Memory", "Processor", "Motherboard"], answer: 1 },
+        { question: "2. What is CPU?", options: ["Central Processing Unit", "Computer Personal Unit", "Central Power Unit", "Cape Point Unit"], answer: 0 },
+        { question: "3. What is a byte?", options: ["8 bits", "16 bits", "32 bits", "64 bits"], answer: 0 },
+        { question: "4. What is HTTP?", options: ["Hyper Text Transfer Protocol", "Hyperlink Text Protocol", "High Tech Protocol", "Hyper Transfer Protocol"], answer: 0 },
+        { question: "5. What is ROM?", options: ["Read Only Memory", "Random Output Memory", "Read Output Memory", "Read Over Memory"], answer: 0 },
+        { question: "6. What is a browser?", options: ["Software to view websites", "Hardware to view websites", "A programming language", "A type of computer"], answer: 0 },
+        { question: "7. What is a URL?", options: ["Uniform Resource Locator", "Universal Resource Locator", "Uniform Routing Locator", "Universal Routing Locator"], answer: 0 },
+        { question: "8. What is a firewall?", options: ["Security system", "A type of computer", "A software", "A hardware"], answer: 0 },
+        { question: "9. What is an IP address?", options: ["Internet Protocol address", "Internal Protocol address", "Internet Programming address", "Internal Programming address"], answer: 0 },
+        { question: "10. What is a virus?", options: ["Malicious software", "A hardware issue", "A type of computer", "A programming language"], answer: 0 }
+    ],
+    english: [
+        { question: "1. What is the opposite of big?", options: ["Large", "Small", "Huge", "Tiny"], answer: 1 },
+        { question: "2. What is a synonym for happy?", options: ["Sad", "Joyful", "Angry", "Furious"], answer: 1 },
+        { question: "3. What is the past tense of go?", options: ["Went", "Goes", "Going", "Gone"], answer: 0 },
+        { question: "4. What is an adjective?", options: ["Describes a noun", "Describes a verb", "Describes a pronoun", "Describes a preposition"], answer: 0 },
+        { question: "5. What is a pronoun?", options: ["Replaces a noun", "Replaces a verb", "Replaces an adjective", "Replaces a preposition"], answer: 0 },
+        { question: "6. What is the opposite of fast?", options: ["Slow", "Quick", "Rapid", "Speedy"], answer: 0 },
+        { question: "7. What is a homophone?", options: ["Words that sound the same", "Words that are spelled the same", "Words that mean the same", "Words that are opposite"], answer: 0 },
+        { question: "8. What is a preposition?", options: ["Shows relationship", "Describes a noun", "Describes a verb", "Joins words"], answer: 0 },
+        { question: "9. What is a conjunction?", options: ["Joins words", "Describes a noun", "Describes a verb", "Shows relationship"], answer: 0 },
+        { question: "10. What is a metaphor?", options: ["Compares two things", "Compares using like", "A type of poem", "A figure of speech"], answer: 0 }
+    ]
+};
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startQuiz(quizType) {
+    currentQuiz = quizType;
+    currentQuestion = 1;
+    document.getElementById(quizType + '-quiz').style.display = 'block';
+    showQuestion();
+}
+
+function showQuestion() {
+    const quizData = questions[currentQuiz][currentQuestion-1];
+    const shuffledOptions = shuffle([...quizData.options]);
+    const shuffledAnswer = shuffledOptions.indexOf(quizData.options[quizData.answer]);
+
+    document.querySelector(`#${currentQuiz}-quiz p`).innerHTML = `<b>${quizData.question}</b>`;
+    const options = document.querySelectorAll(`#${currentQuiz}-quiz .option`);
+    options.forEach((opt, i) => {
+        opt.innerHTML = shuffledOptions[i];
+        opt.style.pointerEvents = 'auto';
+        opt.style.background = 'white';
+        opt.style.color = 'black';
+        opt.onclick = () => checkAnswer(opt, i === shuffledAnswer);
+    });
+    document.querySelector(`#${currentQuiz}-quiz .next-btn`).style.display = 'none';
+}
+
+function checkAnswer(element, isCorrect) {
+    let all = document.querySelectorAll(`#${currentQuiz}-quiz .option`);
+    all.forEach(x => x.style.pointerEvents = 'none');
+
+    if(isCorrect === true) {
+        element.style.backgroundColor = 'green';
+        element.style.color = 'white';
+    } else {
+        element.style.backgroundColor = 'red';
+        element.style.color = 'white';
+    }
+    document.querySelector(`#${currentQuiz}-quiz .next-btn`).style.display = 'block';
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if(currentQuestion <= questions[currentQuiz].length) {
+        showQuestion();
+    } else {
+        alert("Quiz Completed!");
+        document.querySelector(`#${currentQuiz}-quiz .next-btn`).style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
